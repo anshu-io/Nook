@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="2" y="2" width="508" height="508" rx="110" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4" />
+  <!-- Stylized top notch housing -->
+  <path d="M96 144 H416 V236 C416 262.51 394.51 284 368 284 H144 C117.49 284 96 262.51 96 236 Z" fill="#000000" />
+  <!-- Camera lens glint -->
+  <circle cx="256" cy="184" r="14" fill="#111827" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+  <circle cx="256" cy="184" r="5" fill="#60a5fa" />
+  <!-- Soft active indicator pill -->
+  <rect x="176" y="232" width="160" height="18" rx="9" fill="url(#bar)" />
+  <!-- Lower floating pill bar echo -->
+  <rect x="164" y="340" width="184" height="32" rx="16" fill="rgba(255,255,255,0.9)" />
+</svg>

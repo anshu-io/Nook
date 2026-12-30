@@ -1,0 +1,402 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+:root {
+  --ease-spring: cubic-bezier(0.28, 1.32, 0.44, 1);
+  --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root[data-platform="windows"] {
+  --font-sans: "Segoe UI Variable", "Segoe UI", "Plus Jakarta Sans", sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    font-family: var(--font-sans);
+    background-color: #090b10;
+    color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+  }
+
+  button,
+  a {
+    transition-timing-function: var(--ease-fluid);
+  }
+}
+
+/* iPhone Dynamic Island elastic spring for expanding & morphing */
+.nook-island-open {
+  transition-property: width, height, border-bottom-left-radius, border-bottom-right-radius, box-shadow, transform;
+  transition-duration: 500ms;
+  transition-timing-function: var(--ease-spring);
+  will-change: width, height, border-bottom-left-radius, border-bottom-right-radius, transform;
+}
+
+.nook-island-open-fast {
+  transition-property: width, height, border-bottom-left-radius, border-bottom-right-radius, box-shadow, transform;
+  transition-duration: 360ms;
+  transition-timing-function: var(--ease-spring);
+  will-change: width, height, border-bottom-left-radius, border-bottom-right-radius, transform;
+}
+
+/* Taut iPhone Dynamic Island settle when collapsing or idling */
+.nook-island-close {
+  transition-property: width, height, border-bottom-left-radius, border-bottom-right-radius, box-shadow, transform;
+  transition-duration: 360ms;
+  transition-timing-function: var(--ease-fluid);
+  will-change: width, height, border-bottom-left-radius, border-bottom-right-radius, transform;
+}
+
+.nook-island-close-fast {
+  transition-property: width, height, border-bottom-left-radius, border-bottom-right-radius, box-shadow, transform;
+  transition-duration: 250ms;
+  transition-timing-function: var(--ease-fluid);
+  will-change: width, height, border-bottom-left-radius, border-bottom-right-radius, transform;
+}
+
+.nook-ear-open {
+  transition-property: width, height, left, right;
+  transition-duration: 500ms;
+  transition-timing-function: var(--ease-spring);
+}
+
+.nook-ear-close {
+  transition-property: width, height, left, right;
+  transition-duration: 360ms;
+  transition-timing-function: var(--ease-fluid);
+}
+
+.nook-layer {
+  transition-property: opacity, transform, filter;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-fluid);
+}
+
+/* Signature iPhone Dynamic Island blur-to-sharp content materialize */
+@keyframes island-materialize {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-6px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nook-content-enter {
+  animation: island-materialize 340ms var(--ease-spring) both;
+}
+
+/* Menu bar dropdown pop */
+@keyframes menu-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.95);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.nook-menu-enter {
+  transform-origin: top left;
+  animation: menu-pop 220ms var(--ease-spring) both;
+}
+
+/* Settings modal backdrop & spring pop */
+@keyframes backdrop-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.nook-backdrop-enter {
+  animation: backdrop-fade 220ms var(--ease-fluid) both;
+}
+
+@keyframes modal-spring {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(10px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nook-modal-enter {
+  animation: modal-spring 340ms var(--ease-spring) both;
+}
+
+/* Dock gentle entrance */
+@keyframes dock-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nook-dock-enter {
+  animation: dock-rise 520ms var(--ease-spring) both;
+}
+
+/* Icon & check spring swap */
+@keyframes icon-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.65) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.nook-icon-swap {
+  animation: icon-pop 220ms var(--ease-spring) both;
+}
+
+@keyframes check-pop {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.nook-check-pop {
+  animation: check-pop 260ms var(--ease-spring) both;
+}
+
+/* Smooth album art breathing while playing */
+@keyframes art-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.055); }
+}
+
+.nook-art-playing {
+  animation: art-breathe 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Soft clock colon breath */
+@keyframes colon-pulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 0.22; }
+}
+
+.nook-colon-pulse {
+  animation: colon-pulse 2s ease-in-out infinite;
+}
+
+/* Soft low-battery / charging indicator pulse */
+@keyframes soft-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.58; transform: scale(0.92); }
+}
+
+.nook-low-pulse {
+  animation: soft-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes charge-glow {
+  0%, 100% { filter: drop-shadow(0 0 0px rgba(52, 211, 153, 0)); }
+  50% { filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.7)); }
+}
+
+.nook-charge-glow {
+  animation: charge-glow 2.2s ease-in-out infinite;
+}
+
+/* Month grid fade & gentle slide */
+@keyframes month-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nook-month-enter {
+  animation: month-fade 240ms var(--ease-fluid) both;
+}
+
+/* Shelf card & Desktop icon pop-in */
+@keyframes card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nook-card-enter {
+  animation: card-enter 280ms var(--ease-spring) both;
+}
+
+@keyframes desktop-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.72);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    filter: blur(0);
+  }
+}
+
+.nook-desktop-enter {
+  animation: desktop-pop 320ms var(--ease-spring) both;
+}
+
+/* Share status toast entrance */
+@keyframes toast-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.nook-toast-enter {
+  animation: toast-slide 240ms var(--ease-spring) both;
+}
+
+/* Active timer gentle halo */
+@keyframes timer-halo {
+  0%, 100% { filter: drop-shadow(0 0 0px rgba(245, 158, 11, 0)); }
+  50% { filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.45)); }
+}
+
+.nook-timer-running {
+  animation: timer-halo 2.4s ease-in-out infinite;
+}
+
+/* Pixel LED equalizer cells */
+.px-bar-cell {
+  transition: opacity 110ms ease, background-color 200ms ease, transform 140ms var(--ease-spring);
+}
+
+/* Hairline / slider thumb inside notch */
+input[type="range"].notch-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].notch-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  transition: transform 180ms var(--ease-spring);
+}
+
+input[type="range"].notch-range:hover::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+
+input[type="range"].notch-range::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  transition: transform 180ms var(--ease-spring);
+}
+
+/* Subtle scrollbar inside expanded notch lists (WebKit + Firefox/Windows/Mac) */
+.notch-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.notch-scroll::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+.notch-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.notch-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+.notch-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nook-island-open,
+  .nook-island-open-fast,
+  .nook-island-close,
+  .nook-island-close-fast,
+  .nook-ear-open,
+  .nook-ear-close,
+  .nook-layer,
+  .nook-content-enter,
+  .nook-menu-enter,
+  .nook-backdrop-enter,
+  .nook-modal-enter,
+  .nook-dock-enter,
+  .nook-icon-swap,
+  .nook-check-pop,
+  .nook-art-playing,
+  .nook-colon-pulse,
+  .nook-low-pulse,
+  .nook-charge-glow,
+  .nook-month-enter,
+  .nook-card-enter,
+  .nook-desktop-enter,
+  .nook-toast-enter,
+  .nook-timer-running,
+  .px-bar-cell {
+    transition-duration: 1ms !important;
+    animation: none !important;
+  }
+}

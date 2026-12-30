@@ -1,0 +1,78 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build & test outputs
+build/
+dist/
+out/
+coverage/
+.vite/
+.cache/
+.turbo/
+*.tsbuildinfo
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Keys, certificates & credentials
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secret
+secrets/
+credentials/
+*credentials*.json
+*service-account*.json
+firebase-applet-config.json
+.firebase/
+.gcloud/
+.aws/
+.ssh/
+id_rsa*
+id_ed25519*
+
+# Local databases & backups
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.dump
+*.bak
+
+# Logs & runtime files
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+*.seed
+
+# OS & editor files
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local temp & workspace uploads
+tmp/
+temp/
+.aistudio/
+public/assets/aistudio/

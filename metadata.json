@@ -1,0 +1,6 @@
+{
+  "name": "Nook",
+  "description": "A sleek MacBook notch workspace with pixel music controls, live HUD overlays, calendar peek, slider timer, and drag-and-drop file shelf.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
