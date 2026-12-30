@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { BatteryState, NotchTab } from '../types';
 import { ResolvedPlatform } from '../utils/platform';
-import { PWAInstallButton } from './PWAInstallButton';
+import { APP_RELEASE_VERSION, DownloadMenuButtons } from './PWAInstallButton';
 
 interface MenuBarProps {
   battery: BatteryState;
@@ -69,6 +69,8 @@ export function MenuBar({
   useEffect(() => {
     if (!openMenu) return;
     const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      if (target?.closest?.('[data-nook-download-dialog="true"]')) return;
       if (barRef.current && !barRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
       }
@@ -117,6 +119,11 @@ export function MenuBar({
           </button>
           {openMenu === 'nook' && (
             <div className={menuPanelClass}>
+              <div className="flex items-center justify-between px-2.5 py-1 text-[10px] font-medium text-white/45">
+                <span>Nook Release</span>
+                <span className="font-mono text-white/65">{APP_RELEASE_VERSION}</span>
+              </div>
+              <div className="my-1 h-px bg-white/10" />
               <button
                 type="button"
                 onClick={() => {
@@ -127,7 +134,8 @@ export function MenuBar({
               >
                 <span>Settings…</span>
               </button>
-              <PWAInstallButton variant="menu" onAction={() => setOpenMenu(null)} />
+              <div className="my-1 h-px bg-white/10" />
+              <DownloadMenuButtons onAction={() => setOpenMenu(null)} />
               <div className="my-1 h-px bg-white/10" />
               <button
                 type="button"

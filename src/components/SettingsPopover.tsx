@@ -72,7 +72,12 @@ export function SettingsPopover({
       >
         <div className="mb-3 flex items-center justify-between px-1">
           <div>
-            <h2 className="text-[15px] font-semibold tracking-tight text-white">Nook Settings</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-[15px] font-semibold tracking-tight text-white">Nook Settings</h2>
+              <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-white/65">
+                v1.0
+              </span>
+            </div>
             <p className="text-[11.5px] text-white/45">
               Optimized for {getPlatformLabel(resolvedPlatform)} · Windows &amp; Mac ready
             </p>
