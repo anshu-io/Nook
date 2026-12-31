@@ -62,8 +62,10 @@ function updateTrayMenu() {
         if (mainWindow.isVisible()) {
           mainWindow.hide();
         } else {
+          if (process.platform === 'darwin') mainWindow.setAlwaysOnTop(true, 'screen-saver');
           positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
           mainWindow.show();
+          positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
         }
         updateTrayMenu();
       },
@@ -73,7 +75,10 @@ function updateTrayMenu() {
       click: () => {
         if (!mainWindow || mainWindow.isDestroyed()) return;
         if (!mainWindow.isVisible()) {
+          if (process.platform === 'darwin') mainWindow.setAlwaysOnTop(true, 'screen-saver');
+          positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
           mainWindow.show();
+          positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
         }
         mainWindow.focus();
         mainWindow.webContents.send('nook:open-settings');
@@ -107,8 +112,10 @@ function createTray() {
     if (mainWindow.isVisible()) {
       mainWindow.hide();
     } else {
+      if (process.platform === 'darwin') mainWindow.setAlwaysOnTop(true, 'screen-saver');
       positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
       mainWindow.show();
+      positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
     }
     updateTrayMenu();
   });
@@ -144,6 +151,12 @@ function createWindow() {
     hasShadow: false,
     focusable: true,
     show: false,
+    ...(isMac
+      ? {
+          type: 'panel',
+          enableLargerThanScreen: true,
+        }
+      : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -179,8 +192,12 @@ function createWindow() {
   });
 
   mainWindow.once('ready-to-show', () => {
+    if (isMac) {
+      mainWindow.setAlwaysOnTop(true, 'screen-saver');
+    }
     positionWindowAtTopCenter(currentBounds.width, currentBounds.height, false);
     mainWindow.show();
+    positionWindowAtTopCenter(currentBounds.width, currentBounds.height, false);
     updateTrayMenu();
   });
 
@@ -219,8 +236,10 @@ ipcMain.on('nook:set-ignore-mouse', (event, ignore) => {
 
 app.on('second-instance', () => {
   if (mainWindow && !mainWindow.isDestroyed()) {
+    if (process.platform === 'darwin') mainWindow.setAlwaysOnTop(true, 'screen-saver');
     positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
     mainWindow.show();
+    positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
     mainWindow.focus();
     updateTrayMenu();
   }
@@ -246,7 +265,10 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow();
     } else if (mainWindow && !mainWindow.isDestroyed()) {
+      if (process.platform === 'darwin') mainWindow.setAlwaysOnTop(true, 'screen-saver');
+      positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
       mainWindow.show();
+      positionWindowAtTopCenter(currentBounds.width, currentBounds.height, currentBounds.modal);
     }
   });
 });

@@ -69,6 +69,7 @@
       "allowToChangeInstallationDirectory": true
     },
     "mac": {
+      "identity": "-",
       "target": [
         {
           "target": "dmg",
