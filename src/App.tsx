@@ -5,7 +5,6 @@
 
 import { useCallback, useEffect, useRef, useState, DragEvent } from 'react';
 import { ArrowDownToLine, FileText, Folder, X } from 'lucide-react';
-import { Dock } from './components/Dock';
 import { MenuBar } from './components/MenuBar';
 import { NotchHousing } from './components/NotchHousing';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -297,19 +296,6 @@ export default function App() {
     setExpanded(false);
   }, []);
 
-  const handleSelectDockTab = useCallback(
-    (tab: NotchTab) => {
-      if (expanded && activeTab === tab) {
-        setExpanded(false);
-      } else {
-        setHud(null);
-        setActiveTab(tab);
-        setExpanded(true);
-      }
-    },
-    [expanded, activeTab]
-  );
-
   const handleVolumeChange = useCallback((val: number) => {
     const clamped = Math.max(0, Math.min(100, val));
     setVolume(clamped);
@@ -561,7 +547,7 @@ export default function App() {
     const desktopId = e.dataTransfer?.getData('application/x-nook-desktop-id');
 
     const clampedX = Math.max(48, Math.min(window.innerWidth - 56, e.clientX));
-    const clampedY = Math.max(92, Math.min(window.innerHeight - 120, e.clientY));
+    const clampedY = Math.max(92, Math.min(window.innerHeight - 64, e.clientY));
 
     if (shelfId) {
       e.preventDefault();
@@ -748,18 +734,6 @@ export default function App() {
         onVolumeChange={handleVolumeChange}
         onBrightnessChange={handleBrightnessChange}
         onHudHoverChange={setHudHovered}
-      />
-
-      {/* Frosted bottom Dock / Taskbar */}
-      <Dock
-        expanded={expanded}
-        activeTab={activeTab}
-        focusMode={focusMode}
-        charging={battery.charging}
-        resolvedPlatform={resolvedPlatform}
-        onSelectTab={handleSelectDockTab}
-        onTriggerHud={handleTriggerHud}
-        onToggleSettings={() => setSettingsOpen((o) => !o)}
       />
 
       {/* Offline status indicator */}
