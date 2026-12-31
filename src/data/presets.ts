@@ -7,8 +7,6 @@ export function toDateKey(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-export const STATIC_BACKDROP_URL = '/src/assets/images/wallpaper_sierra_1798644371441.jpg';
-
 export const TRACKS: Track[] = [
   {
     id: 'solstice',

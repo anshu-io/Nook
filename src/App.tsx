@@ -12,7 +12,6 @@ import { SettingsPopover } from './components/SettingsPopover';
 import {
   DEFAULT_SETTINGS,
   INITIAL_EVENTS,
-  STATIC_BACKDROP_URL,
   TRACKS,
 } from './data/presets';
 import {
@@ -123,7 +122,6 @@ export default function App() {
   const hudCounterRef = useRef(0);
   const hudTimeoutRef = useRef<number | null>(null);
   const lowBatteryWarnedRef = useRef(false);
-  const [backdropFailed, setBackdropFailed] = useState(false);
 
   const currentTrack = TRACKS[trackIndex];
   const resolvedPlatform = resolvePlatform(settings.platformMode);
@@ -579,30 +577,18 @@ export default function App() {
 
   return (
     <div
-      className="relative h-screen w-screen overflow-hidden bg-[#0c0e14]"
+      className="relative h-screen w-screen overflow-hidden bg-transparent"
       onDragOver={handleDesktopDragOver}
       onDrop={handleDesktopDrop}
       onClick={() => {
         if (expanded) setExpanded(false);
       }}
     >
-      {/* Static desktop backdrop responding to Brightness HUD */}
+      {/* Lightweight dimming veil responding to Brightness HUD (no simulated wallpaper) */}
       <div
-        className="pointer-events-none fixed inset-0 z-0 transition-[filter] duration-150 ease-out"
-        style={{ filter: `brightness(${brightness / 100})` }}
-      >
-        {!backdropFailed ? (
-          <img
-            src={STATIC_BACKDROP_URL}
-            alt="Desktop background"
-            referrerPolicy="no-referrer"
-            onError={() => setBackdropFailed(true)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="h-full w-full bg-gradient-to-br from-slate-800 via-slate-900 to-black" />
-        )}
-      </div>
+        className="pointer-events-none fixed inset-0 z-0 bg-black transition-opacity duration-150 ease-out"
+        style={{ opacity: Math.max(0, Math.min(0.7, ((100 - brightness) / 100) * 0.75)) }}
+      />
 
       {/* Moved files & folders dropped onto the desktop from the Shelf */}
       {desktopItems.map((item) => (
