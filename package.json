@@ -2,6 +2,8 @@
   "name": "nook",
   "private": true,
   "version": "1.0.0",
+  "description": "A desktop notch workspace for macOS and Windows",
+  "author": "anshu-io",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -9,8 +11,8 @@
     "build": "vite build",
     "build:electron": "node electron/build-web.cjs",
     "electron:start": "electron .",
-    "dist:win": "node electron/build-web.cjs && electron-builder --win nsis",
-    "dist:mac": "node electron/build-web.cjs && electron-builder --mac dmg",
+    "dist:win": "node electron/build-web.cjs && electron-builder --win nsis --publish never",
+    "dist:mac": "node electron/build-web.cjs && electron-builder --mac dmg --publish never",
     "preview": "vite preview",
     "clean": "rm -rf dist release server.js",
     "lint": "tsc --noEmit"
