@@ -31,6 +31,7 @@ interface NotchHousingProps {
   activeTab: NotchTab;
   hud: HudPayload | null;
   settings: NotchSettings;
+  settingsOpen: boolean;
   track: Track;
   isPlaying: boolean;
   progressSec: number;
@@ -87,6 +88,7 @@ export function NotchHousing(props: NotchHousingProps) {
     activeTab,
     hud,
     settings,
+    settingsOpen,
     track,
     isPlaying,
     timerRemaining,
@@ -103,10 +105,17 @@ export function NotchHousing(props: NotchHousingProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const hoverTimerRef = useRef<number | null>(null);
+  const resizeTimerRef = useRef<number | null>(null);
+  const lastWinSizeRef = useRef<{ w: number; h: number; modal: boolean }>({
+    w: 190,
+    h: 38,
+    modal: false,
+  });
 
   useEffect(() => {
     return () => {
       if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+      if (resizeTimerRef.current) window.clearTimeout(resizeTimerRef.current);
     };
   }, []);
 
@@ -150,6 +159,43 @@ export function NotchHousing(props: NotchHousingProps) {
     : settings.springStyle === 'snappy'
       ? 'nook-island-close-fast'
       : 'nook-island-close';
+
+  // Sync Electron frameless window size to match the active notch / HUD / Settings footprint
+  // Grow immediately so opening springs never clip; shrink after close animation settles
+  useEffect(() => {
+    const api = window.nookDesktop;
+    if (!api?.isElectron || !api.setWindowSize) return;
+
+    if (resizeTimerRef.current) {
+      window.clearTimeout(resizeTimerRef.current);
+      resizeTimerRef.current = null;
+    }
+
+    const modal = settingsOpen;
+    const shadowPadX = expanded ? 36 : 16;
+    const shadowPadY = expanded ? 32 : hud ? 18 : 10;
+
+    const targetW = modal ? 416 : width + earSize * 2 + shadowPadX;
+    const targetH = modal ? 560 : height + shadowPadY;
+
+    const prev = lastWinSizeRef.current;
+    const growing = targetW > prev.w || targetH > prev.h || modal !== prev.modal;
+
+    const applySize = () => {
+      lastWinSizeRef.current = { w: targetW, h: targetH, modal };
+      api.setWindowSize(targetW, targetH, modal);
+    };
+
+    if (growing) {
+      applySize();
+    } else {
+      const delay = settings.springStyle === 'snappy' ? 280 : 400;
+      resizeTimerRef.current = window.setTimeout(() => {
+        resizeTimerRef.current = null;
+        applySize();
+      }, delay);
+    }
+  }, [width, height, earSize, expanded, hud, settingsOpen, settings.springStyle]);
 
   const earClass = isExpandedOrHud ? 'nook-ear-open' : 'nook-ear-close';
 
@@ -227,8 +273,8 @@ export function NotchHousing(props: NotchHousingProps) {
           expanded ? 'cursor-default' : 'cursor-pointer active:scale-[0.97]'
         }`}
         style={{
-          width: `min(${width}px, calc(100vw - 24px))`,
-          height: `${height}px`,
+          width: `min(${width}px, calc(100vw - ${earSize * 2 + 8}px))`,
+          height: expanded ? `min(${height}px, calc(100vh - 16px))` : `${height}px`,
           transformOrigin: 'top center',
           borderBottomLeftRadius: `${bottomRadius}px`,
           borderBottomRightRadius: `${bottomRadius}px`,
@@ -410,7 +456,7 @@ export function NotchHousing(props: NotchHousingProps) {
             </div>
 
             {/* Active view content */}
-            <div key={activeTab} className="min-h-0 flex-1">
+            <div key={activeTab} className="notch-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
               {activeTab === 'music' && (
                 <MusicPanel
                   track={track}

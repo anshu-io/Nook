@@ -3,9 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useRef, useState, DragEvent } from 'react';
-import { ArrowDownToLine, FileText, Folder, X } from 'lucide-react';
-import { MenuBar } from './components/MenuBar';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { NotchHousing } from './components/NotchHousing';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SettingsPopover } from './components/SettingsPopover';
@@ -71,6 +69,8 @@ async function readFolderEntry(entry: FsEntry): Promise<File[]> {
 }
 
 export default function App() {
+  const isElectron = typeof window !== 'undefined' && Boolean(window.nookDesktop?.isElectron);
+
   const [settings, setSettings] = useState<NotchSettings>(() => {
     const saved = loadJson<Partial<NotchSettings> | null>(SETTINGS_KEY, null);
     const defaultShare = detectOS() === 'windows' ? 'Quick Share' : 'AirDrop';
@@ -102,7 +102,7 @@ export default function App() {
   const [volume, setVolume] = useState(68);
   const [brightness, setBrightness] = useState(92);
   const [battery, setBattery] = useState<BatteryState>({ level: 84, charging: false });
-  const [focusMode, setFocusMode] = useState(false);
+  const [focusMode] = useState(false);
   const [hud, setHud] = useState<HudPayload | null>(null);
   const [hudHovered, setHudHovered] = useState(false);
 
@@ -111,13 +111,10 @@ export default function App() {
   const [timerRemaining, setTimerRemaining] = useState(25 * 60);
   const [timerRunning, setTimerRunning] = useState(false);
 
-  // Shelf & moved Desktop items state
+  // Shelf state (real OS desktop replaces the simulated in-app desktop area)
   const [shelfFiles, setShelfFiles] = useState<ShelfFile[]>([]);
-  const [desktopItems, setDesktopItems] = useState<ShelfFile[]>([]);
   const shelfFilesRef = useRef<ShelfFile[]>([]);
-  const desktopItemsRef = useRef<ShelfFile[]>([]);
   shelfFilesRef.current = shelfFiles;
-  desktopItemsRef.current = desktopItems;
 
   const hudCounterRef = useRef(0);
   const hudTimeoutRef = useRef<number | null>(null);
@@ -129,6 +126,24 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.platform = resolvedPlatform;
   }, [resolvedPlatform]);
+
+  useEffect(() => {
+    if (isElectron) {
+      document.documentElement.dataset.electron = 'true';
+    } else {
+      delete document.documentElement.dataset.electron;
+    }
+  }, [isElectron]);
+
+  // Listen to Electron tray "Settings…" action
+  useEffect(() => {
+    if (!window.nookDesktop?.onOpenSettings) return;
+    return window.nookDesktop.onOpenSettings(() => {
+      setExpanded(false);
+      setHud(null);
+      setSettingsOpen(true);
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -151,7 +166,6 @@ export default function App() {
   useEffect(() => {
     return () => {
       shelfFilesRef.current.forEach((f) => f.url && URL.revokeObjectURL(f.url));
-      desktopItemsRef.current.forEach((f) => f.url && URL.revokeObjectURL(f.url));
       audioEngine.stopPad(true);
     };
   }, []);
@@ -177,7 +191,7 @@ export default function App() {
     };
   }, [hud, hudHovered]);
 
-  // Listen to real device battery when supported by the browser
+  // Listen to real device battery when supported
   useEffect(() => {
     const nav = navigator as Navigator & {
       getBattery?: () => Promise<{
@@ -304,68 +318,6 @@ export default function App() {
     setBrightness(Math.max(20, Math.min(100, val)));
   }, []);
 
-  const handleToggleBatteryCharging = useCallback(() => {
-    setBattery((prev) => {
-      const next = { ...prev, charging: !prev.charging };
-      if (settings.enableUiChimes && next.charging) {
-        audioEngine.playChime('charge');
-      }
-      showHud('charging', { active: next.charging, value: next.level });
-      return next;
-    });
-  }, [settings.enableUiChimes, showHud]);
-
-  const handleSimulateLowBattery = useCallback(() => {
-    setBattery((prev) => {
-      if (!prev.charging && prev.level <= 20) {
-        showHud('charging', { active: false, value: 84 });
-        return { level: 84, charging: false };
-      }
-      // Reset flag so the <=20% effect fires the red low-battery alert message cleanly
-      lowBatteryWarnedRef.current = false;
-      return { level: 20, charging: false };
-    });
-  }, [showHud]);
-
-  const handleToggleFocusMode = useCallback(() => {
-    setFocusMode((prev) => {
-      const next = !prev;
-      showHud('focus', { active: next });
-      return next;
-    });
-  }, [showHud]);
-
-  const handleTriggerHud = useCallback(
-    (
-      kind: 'volume' | 'brightness' | 'charging' | 'focus' | 'headphones' | 'earphones' | 'earbuds'
-    ) => {
-      if (kind === 'charging') {
-        handleToggleBatteryCharging();
-        return;
-      }
-      if (kind === 'focus') {
-        handleToggleFocusMode();
-        return;
-      }
-      if (kind === 'headphones' || kind === 'earphones' || kind === 'earbuds') {
-        if (settings.enableUiChimes) audioEngine.playChime('connect');
-        const value = kind === 'earbuds' ? 88 : kind === 'earphones' ? 100 : 92;
-        const sublabel = kind === 'earphones' ? 'Line Out' : 'Connected';
-        showHud(kind, { value, sublabel });
-        return;
-      }
-      showHud(kind, { value: kind === 'volume' ? volume : brightness });
-    },
-    [
-      handleToggleBatteryCharging,
-      handleToggleFocusMode,
-      settings.enableUiChimes,
-      showHud,
-      volume,
-      brightness,
-    ]
-  );
-
   const handlePrevTrack = useCallback(() => {
     if (progressSec > 4) {
       setProgressSec(0);
@@ -456,62 +408,55 @@ export default function App() {
     setShelfFiles((prev) => [...added, ...prev].slice(0, 14));
   }, []);
 
-  // Handles drops onto the notch: both real files/folders from OS AND desktop icons moved back to Shelf
-  const handleDropDataTransfer = useCallback(async (dt: DataTransfer) => {
-    const desktopId = dt.getData('application/x-nook-desktop-id');
-    if (desktopId) {
-      const target = desktopItemsRef.current.find((i) => i.id === desktopId);
-      if (target) {
-        setDesktopItems((prev) => prev.filter((i) => i.id !== desktopId));
-        setShelfFiles((prev) => [{ ...target, desktopPos: undefined }, ...prev].slice(0, 14));
-      }
-      return;
-    }
-
-    const items = Array.from(dt.items ?? []);
-    if (items.length > 0 && typeof items[0].webkitGetAsEntry === 'function') {
-      const added: ShelfFile[] = [];
-      for (const item of items) {
-        const entry = item.webkitGetAsEntry() as unknown as FsEntry | null;
-        if (!entry) continue;
-        if (entry.isDirectory) {
-          const folderFiles = await readFolderEntry(entry);
-          added.push({
-            id: `dir-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            name: entry.name,
-            size: folderFiles.reduce((s, f) => s + f.size, 0),
-            type: 'folder',
-            url: '',
-            addedAt: Date.now(),
-            isFolder: true,
-            itemCount: folderFiles.length,
-            rawFiles: folderFiles,
-          });
-        } else if (entry.isFile && entry.file) {
-          const f = await new Promise<File>((res) => entry.file!((file) => res(file)));
-          added.push({
-            id: `f-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            name: f.name,
-            size: f.size,
-            type: f.type,
-            url: URL.createObjectURL(f),
-            addedAt: Date.now(),
-            isFolder: false,
-            itemCount: 1,
-            rawFiles: [f],
-          });
+  // Handles drops of real OS files & folders onto the notch shelf
+  const handleDropDataTransfer = useCallback(
+    async (dt: DataTransfer) => {
+      const items = Array.from(dt.items ?? []);
+      if (items.length > 0 && typeof items[0].webkitGetAsEntry === 'function') {
+        const added: ShelfFile[] = [];
+        for (const item of items) {
+          const entry = item.webkitGetAsEntry() as unknown as FsEntry | null;
+          if (!entry) continue;
+          if (entry.isDirectory) {
+            const folderFiles = await readFolderEntry(entry);
+            added.push({
+              id: `dir-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              name: entry.name,
+              size: folderFiles.reduce((s, f) => s + f.size, 0),
+              type: 'folder',
+              url: '',
+              addedAt: Date.now(),
+              isFolder: true,
+              itemCount: folderFiles.length,
+              rawFiles: folderFiles,
+            });
+          } else if (entry.isFile && entry.file) {
+            const f = await new Promise<File>((res) => entry.file!((file) => res(file)));
+            added.push({
+              id: `f-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              name: f.name.split(/[\\/]/).pop() || f.name,
+              size: f.size,
+              type: f.type || 'application/octet-stream',
+              url: URL.createObjectURL(f),
+              addedAt: Date.now(),
+              isFolder: false,
+              itemCount: 1,
+              rawFiles: [f],
+            });
+          }
+        }
+        if (added.length > 0) {
+          setShelfFiles((prev) => [...added, ...prev].slice(0, 14));
+          return;
         }
       }
-      if (added.length > 0) {
-        setShelfFiles((prev) => [...added, ...prev].slice(0, 14));
-        return;
-      }
-    }
 
-    if (dt.files?.length) {
-      handleAddShelfFiles(dt.files);
-    }
-  }, [handleAddShelfFiles]);
+      if (dt.files?.length) {
+        handleAddShelfFiles(dt.files);
+      }
+    },
+    [handleAddShelfFiles]
+  );
 
   const handleRemoveShelfFile = useCallback((id: string) => {
     setShelfFiles((prev) => {
@@ -528,149 +473,28 @@ export default function App() {
     });
   }, []);
 
-  // Desktop drop zone: moves dragged Shelf item out of the Shelf onto the Desktop canvas
-  const handleDesktopDragOver = (e: DragEvent<HTMLDivElement>) => {
-    const types = Array.from(e.dataTransfer?.types ?? []);
-    if (
-      types.includes('application/x-nook-shelf-id') ||
-      types.includes('application/x-nook-desktop-id')
-    ) {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-    }
-  };
-
-  const handleDesktopDrop = (e: DragEvent<HTMLDivElement>) => {
-    const shelfId = e.dataTransfer?.getData('application/x-nook-shelf-id');
-    const desktopId = e.dataTransfer?.getData('application/x-nook-desktop-id');
-
-    const clampedX = Math.max(48, Math.min(window.innerWidth - 56, e.clientX));
-    const clampedY = Math.max(92, Math.min(window.innerHeight - 64, e.clientY));
-
-    if (shelfId) {
-      e.preventDefault();
-      const target = shelfFilesRef.current.find((f) => f.id === shelfId);
-      if (target) {
-        setShelfFiles((prev) => prev.filter((f) => f.id !== shelfId));
-        setDesktopItems((prev) => [...prev, { ...target, desktopPos: { x: clampedX, y: clampedY } }]);
-      }
-      return;
-    }
-
-    if (desktopId) {
-      e.preventDefault();
-      setDesktopItems((prev) =>
-        prev.map((item) =>
-          item.id === desktopId ? { ...item, desktopPos: { x: clampedX, y: clampedY } } : item
-        )
-      );
-    }
-  };
-
-  const handleRemoveDesktopItem = useCallback((id: string) => {
-    setDesktopItems((prev) => {
-      const target = prev.find((i) => i.id === id);
-      if (target?.url) URL.revokeObjectURL(target.url);
-      return prev.filter((i) => i.id !== id);
-    });
-  }, []);
-
   return (
     <div
       className="relative h-screen w-screen overflow-hidden bg-transparent"
-      onDragOver={handleDesktopDragOver}
-      onDrop={handleDesktopDrop}
       onClick={() => {
         if (expanded) setExpanded(false);
       }}
     >
-      {/* Lightweight dimming veil responding to Brightness HUD (no simulated wallpaper) */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 bg-black transition-opacity duration-150 ease-out"
-        style={{ opacity: Math.max(0, Math.min(0.7, ((100 - brightness) / 100) * 0.75)) }}
-      />
-
-      {/* Moved files & folders dropped onto the desktop from the Shelf */}
-      {desktopItems.map((item) => (
+      {/* Subtle brightness dimming veil in web preview only (Electron keeps full transparency) */}
+      {!isElectron && (
         <div
-          key={item.id}
-          draggable
-          onDragStart={(e) => {
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('application/x-nook-desktop-id', item.id);
-            e.dataTransfer.setData('text/plain', item.name);
-          }}
-          onClick={(e) => e.stopPropagation()}
-          style={{
-            left: `${item.desktopPos?.x ?? 120}px`,
-            top: `${item.desktopPos?.y ?? 140}px`,
-          }}
-          className="nook-desktop-enter group fixed z-20 flex w-[82px] -translate-x-1/2 -translate-y-1/2 cursor-grab flex-col items-center gap-1 rounded-[12px] p-1.5 transition-all duration-200 hover:scale-105 hover:bg-white/10 active:cursor-grabbing active:scale-95"
-          title="Drag back onto the notch to store again"
-        >
-          <div
-            className={`relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-[12px] shadow-[0_8px_20px_rgba(0,0,0,0.4)] backdrop-blur-md ${
-              item.isFolder ? 'bg-sky-500/30 text-sky-200' : 'bg-white/15 text-white'
-            }`}
-          >
-            {item.isFolder ? (
-              <Folder className="h-6 w-6 fill-sky-400/40" />
-            ) : item.type.startsWith('image/') && item.url ? (
-              <img
-                src={item.url}
-                alt={item.name}
-                draggable={false}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <FileText className="h-6 w-6 text-white/90" />
-            )}
+          className="pointer-events-none fixed inset-0 z-0 bg-black transition-opacity duration-150 ease-out"
+          style={{ opacity: Math.max(0, Math.min(0.7, ((100 - brightness) / 100) * 0.75)) }}
+        />
+      )}
 
-            <button
-              type="button"
-              onClick={() => handleRemoveDesktopItem(item.id)}
-              aria-label={`Delete ${item.name}`}
-              className="absolute right-0.5 top-0.5 rounded-full bg-black/75 p-0.5 text-white/75 opacity-0 transition-opacity hover:text-rose-400 group-hover:opacity-100"
-            >
-              <X className="h-2.5 w-2.5" />
-            </button>
-            {!item.isFolder && item.url && (
-              <a
-                href={item.url}
-                download={item.name}
-                aria-label={`Download ${item.name}`}
-                className="absolute bottom-0.5 right-0.5 rounded-full bg-black/75 p-0.5 text-white/75 opacity-0 transition-opacity hover:text-white group-hover:opacity-100"
-              >
-                <ArrowDownToLine className="h-2.5 w-2.5" />
-              </a>
-            )}
-          </div>
-          <span className="max-w-full truncate rounded px-1 text-center text-[10.5px] font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
-            {item.name}
-          </span>
-        </div>
-      ))}
-
-      {/* Top Menu Bar (adapts for Mac & Windows) */}
-      <MenuBar
-        battery={battery}
-        focusMode={focusMode}
-        volume={volume}
-        resolvedPlatform={resolvedPlatform}
-        onToggleExpanded={handleExpand}
-        onTriggerHud={handleTriggerHud}
-        onToggleBatteryCharging={handleToggleBatteryCharging}
-        onSimulateLowBattery={handleSimulateLowBattery}
-        onToggleFocusMode={handleToggleFocusMode}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
-
-      {/* Centerpiece Nook MacBook Notch */}
+      {/* Centerpiece Nook Notch */}
       <NotchHousing
         expanded={expanded}
         activeTab={activeTab}
         hud={hud}
         settings={settings}
+        settingsOpen={settingsOpen}
         track={currentTrack}
         isPlaying={isPlaying}
         progressSec={progressSec}
@@ -689,7 +513,10 @@ export default function App() {
         onExpand={handleExpand}
         onCollapse={handleCollapse}
         onSelectTab={setActiveTab}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSettings={() => {
+          setExpanded(false);
+          setSettingsOpen(true);
+        }}
         onTogglePlay={() => setIsPlaying((p) => !p)}
         onPrev={handlePrevTrack}
         onNext={handleNextTrack}
@@ -722,14 +549,15 @@ export default function App() {
         onHudHoverChange={setHudHovered}
       />
 
-      {/* Offline status indicator */}
-      <OfflineIndicator />
+      {/* Offline status indicator (web mode only) */}
+      {!isElectron && <OfflineIndicator />}
 
       {/* Settings Dialog */}
       <SettingsPopover
         open={settingsOpen}
         settings={settings}
         resolvedPlatform={resolvedPlatform}
+        isElectron={isElectron}
         onClose={() => setSettingsOpen(false)}
         onUpdate={(patch) => setSettings((prev) => ({ ...prev, ...patch }))}
       />

@@ -260,7 +260,7 @@ export function ShelfPanel({
           <div className="flex items-center justify-between px-0.5">
             <span className="text-[10.5px] font-medium text-white/50">
               Shelf · <span className="font-mono tabular-nums">{files.length}</span>
-              <span className="ml-1.5 text-[9.5px] text-white/35">Drag out to move</span>
+              <span className="ml-1.5 text-[9.5px] text-white/35">Drag out to desktop</span>
             </span>
             <button
               type="button"

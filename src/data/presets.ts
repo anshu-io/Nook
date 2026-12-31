@@ -1,3 +1,6 @@
+import albumSolstice from '../assets/images/album_solstice_1798644372930.jpg';
+import albumDrift from '../assets/images/album_drift_1798644371609.jpg';
+import albumNocturne from '../assets/images/album_nocturne_1798644372091.jpg';
 import { CalendarEvent, MusicSource, NotchSettings, PlatformMode, Track } from '../types';
 
 export function toDateKey(date: Date): string {
@@ -14,7 +17,7 @@ export const TRACKS: Track[] = [
     artist: 'Nora Halvorsen',
     album: 'Quiet Interiors',
     durationSec: 234,
-    coverUrl: '/src/assets/images/album_solstice_1798644372930.jpg',
+    coverUrl: albumSolstice,
     accent: '#f59e0b',
     chordHz: [146.83, 220.0, 261.63, 329.63],
   },
@@ -24,7 +27,7 @@ export const TRACKS: Track[] = [
     artist: 'Kaito Mori',
     album: 'Low Tide Letters',
     durationSec: 198,
-    coverUrl: '/src/assets/images/album_drift_1798644371609.jpg',
+    coverUrl: albumDrift,
     accent: '#7dd3fc',
     chordHz: [130.81, 196.0, 246.94, 293.66],
   },
@@ -34,7 +37,7 @@ export const TRACKS: Track[] = [
     artist: 'Soren Lind',
     album: 'Night Optics',
     durationSec: 262,
-    coverUrl: '/src/assets/images/album_nocturne_1798644372091.jpg',
+    coverUrl: albumNocturne,
     accent: '#34d399',
     chordHz: [123.47, 185.0, 220.0, 293.66],
   },

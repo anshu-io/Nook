@@ -224,7 +224,7 @@ export function MusicPanel({
       <span className="my-1 w-px shrink-0 bg-white/[0.09]" aria-hidden="true" />
 
       {/* Right: Matching Date & Time module */}
-      <div className="flex w-[92px] shrink-0 flex-col items-center justify-center rounded-[12px] bg-white/[0.04] px-2 py-1.5 text-center">
+      <div className="flex w-[84px] shrink-0 flex-col items-center justify-center rounded-[12px] bg-white/[0.04] px-2 py-1.5 text-center sm:w-[92px]">
         <span
           className="text-[10px] font-medium tracking-[0.02em]"
           style={{ color: accent }}

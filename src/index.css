@@ -34,6 +34,12 @@
     user-select: none;
   }
 
+  :root[data-electron="true"],
+  :root[data-electron="true"] body,
+  :root[data-electron="true"] #root {
+    background-color: transparent !important;
+  }
+
   button,
   a {
     transition-timing-function: var(--ease-fluid);

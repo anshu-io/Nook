@@ -7,6 +7,7 @@ interface SettingsPopoverProps {
   open: boolean;
   settings: NotchSettings;
   resolvedPlatform: ResolvedPlatform;
+  isElectron?: boolean;
   onClose: () => void;
   onUpdate: (patch: Partial<NotchSettings>) => void;
 }
@@ -50,6 +51,7 @@ export function SettingsPopover({
   open,
   settings,
   resolvedPlatform,
+  isElectron = false,
   onClose,
   onUpdate,
 }: SettingsPopoverProps) {
@@ -59,14 +61,18 @@ export function SettingsPopover({
 
   return (
     <div
-      className="nook-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-black/28 p-4 backdrop-blur-[2px]"
+      className={`nook-backdrop-enter fixed inset-0 z-50 flex justify-center p-3 ${
+        isElectron
+          ? 'items-start bg-transparent pt-9'
+          : 'items-center bg-black/28 backdrop-blur-[2px]'
+      }`}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-label="Nook Settings"
         onClick={(e) => e.stopPropagation()}
-        className={`nook-modal-enter notch-scroll max-h-[calc(100vh-48px)] w-full max-w-[368px] overflow-y-auto border border-white/15 bg-[#121318]/92 p-4 text-white shadow-[0_28px_70px_rgba(0,0,0,0.65)] backdrop-blur-2xl ${
+        className={`nook-modal-enter notch-scroll max-h-[calc(100vh-48px)] w-full max-w-[368px] overflow-y-auto border border-white/15 bg-[#121318]/94 p-4 text-white shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-2xl ${
           isWin ? 'rounded-[12px]' : 'rounded-[20px]'
         }`}
       >

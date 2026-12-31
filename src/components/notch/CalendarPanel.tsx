@@ -87,7 +87,7 @@ export function CalendarPanel({
   return (
     <div className="nook-content-enter flex h-full items-stretch gap-3 px-0.5">
       {/* Left: Dominant Full Month Calendar Grid */}
-      <div className="flex w-[274px] shrink-0 flex-col justify-between">
+      <div className="flex min-w-0 flex-[1.55] flex-col justify-between">
         <div className="mb-1 flex items-center justify-between px-1">
           <span className="text-[12.5px] font-semibold tracking-tight text-white">
             {monthLabel}
@@ -145,7 +145,7 @@ export function CalendarPanel({
                     setViewMonth(new Date(cell.date.getFullYear(), cell.date.getMonth(), 1));
                   }
                 }}
-                className={`relative mx-auto flex h-[23px] w-[32px] flex-col items-center justify-center rounded-[7px] font-mono text-[10.5px] tabular-nums transition-all duration-180 active:scale-90 ${
+                className={`relative mx-auto flex h-[23px] w-full max-w-[34px] flex-col items-center justify-center rounded-[7px] font-mono text-[10.5px] tabular-nums transition-all duration-180 active:scale-90 ${
                   isSelected
                     ? 'scale-[1.04] bg-white font-semibold text-black shadow-sm'
                     : isToday
